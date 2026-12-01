@@ -79,7 +79,8 @@ class RegionAO:
     @classmethod
     def from_dict(cls, value: object) -> "RegionAO":
         data = _mapping(value, "RegionAO")
-        meta = _mapping(data.get("meta", {}), "RegionAO.meta")
+        raw_meta = data.get("meta")
+        meta = {} if raw_meta is None else _mapping(raw_meta, "RegionAO.meta")
         return cls(
             id=_integer(data, "id", "RegionAO.id"),
             region_id=_integer(data, "parentId", "RegionAO.parentId"),
