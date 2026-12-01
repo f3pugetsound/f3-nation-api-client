@@ -68,3 +68,32 @@ async def test_list_region_aos_accepts_missing_channel_metadata() -> None:
         aos = await client.list_region_aos(region_id=38237)
 
     assert aos[0].slack_channel_id is None
+
+
+@pytest.mark.asyncio
+async def test_list_region_aos_accepts_null_channel_metadata() -> None:
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(
+            200,
+            json={
+                "orgs": [
+                    {
+                        "id": 10,
+                        "parentId": 38237,
+                        "name": "AO",
+                        "orgType": "ao",
+                        "isActive": True,
+                        "meta": None,
+                    }
+                ],
+                "total": 1,
+            },
+        )
+    )
+
+    async with F3NationClient(
+        F3NationClientConfig(api_key="key", client_name="test"), transport=transport
+    ) as client:
+        aos = await client.list_region_aos(region_id=38237)
+
+    assert aos[0].slack_channel_id is None
